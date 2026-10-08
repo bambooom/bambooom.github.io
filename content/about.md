@@ -42,6 +42,7 @@ ShowReadingTime: false
 - [鱼](https://sevic.me/)
 - [Shiori 栞](https://shioriblog.org/)
 - [哒哒](https://ada3104.cc/)
+- [小球飞鱼](https://mantyke.icu/) 「我们会一起遇见鲸鱼吗？」
 
 > 推友
 
