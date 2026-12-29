@@ -37,8 +37,11 @@
     dlg.setAttribute('aria-label', '图片预览');
     dlg.innerHTML =
       '<button type="button" class="strip-btn strip-lb-close" aria-label="关闭">✕</button>' +
+      '<div class="strip-lb-body">' +
       '<div class="strip-lb-stage"><img alt="" draggable="false"><video controls playsinline hidden></video></div>' +
-      '<div class="strip-bar">' +
+      '<span class="strip-lb-cap" hidden></span>' +
+      '</div>' +
+      '<div class="strip-nav">' +
       '<button type="button" class="strip-btn" data-prev aria-label="上一张">◀</button>' +
       '<span class="strip-count" aria-live="polite"></span>' +
       '<button type="button" class="strip-btn" data-next aria-label="下一张">▶</button>' +
@@ -51,7 +54,25 @@
     const prev = dlg.querySelector('[data-prev]');
     const next = dlg.querySelector('[data-next]');
     const count = dlg.querySelector('.strip-count');
+    const lbCap = dlg.querySelector('.strip-lb-cap');
     let strip = null, idx = 0;
+
+    const fitCap = () => {
+      const media = img.hidden ? vid : img;
+      const w = media.getBoundingClientRect().width;
+      lbCap.style.maxWidth = w > 40 ? `${Math.round(w + 14)}px` : '';
+    };
+    img.addEventListener('load', fitCap);
+    vid.addEventListener('loadedmetadata', fitCap);
+    addEventListener('resize', () => { if (dlg.open) fitCap(); });
+
+    const captionOf = item => {
+      const cap = item.querySelector('.strip-cap');
+      if (cap) return cap.textContent.trim();
+      const figcap = item.closest('figure')?.querySelector('figcaption')?.textContent.trim() || '';
+      const note = figcap.replace(/^FIG\.\d+\s*·\s*/, '');
+      return note && note !== figcap ? note : '';
+    };
 
     const show = i => {
       const items = strip.items;
@@ -71,20 +92,13 @@
         img.src = srcOf(thumb);
         img.alt = thumb.alt;
       }
-      stage.querySelector('.strip-cap')?.remove();
-      const cap = item.querySelector('.strip-cap');
-      if (cap) stage.appendChild(cap.cloneNode(true));
-      else {
-        const figcap = item.closest('figure')?.querySelector('figcaption')?.textContent.trim() || '';
-        const note = figcap.replace(/^FIG\.\d+\s*·\s*/, '');
-        if (note && note !== figcap) {
-          const span = document.createElement('span');
-          span.className = 'strip-cap';
-          span.dataset.pos = 'bl';
-          span.textContent = note;
-          stage.appendChild(span);
-        }
-      }
+      const note = captionOf(item);
+      lbCap.textContent = note;
+      lbCap.hidden = !note;
+      lbCap.style.maxWidth = '';
+      dlg.classList.toggle('has-cap', !!note);
+      fitCap();
+      requestAnimationFrame(fitCap);
       const many = items.length > 1;
       dlg.classList.toggle('is-single', !many);
       count.innerHTML = many ? `<b>${idx + 1}</b> / ${items.length}` : '';

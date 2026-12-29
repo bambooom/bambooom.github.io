@@ -61,20 +61,26 @@
 .strip-count b{color:var(--pink);font-weight:400}
 
 /* lightbox */
-.strip-lb{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px 16px 20px;border:0;
+.strip-lb{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px 16px 64px;border:0;
   background:rgba(31,58,82,.88);color:var(--paper);overflow:hidden}
-.strip-lb[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
-  justify-items:center;align-items:center;gap:12px}
+.strip-lb[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .strip-lb::backdrop{background:transparent}
+.strip-lb-body{display:flex;flex-direction:column;align-items:flex-start;width:max-content;max-width:100%;min-width:0;min-height:0}
 .strip-lb-stage{position:relative;display:inline-flex;min-width:0;min-height:0;max-width:100%;max-height:100%;
   border:3px double var(--blue);background:var(--win);padding:4px;box-shadow:5px 5px 0 var(--pink)}
-.strip-lb-stage .strip-cap{display:block;max-width:min(420px,calc(100% - 24px));-webkit-line-clamp:unset}
-.strip-lb-stage img,.strip-lb-stage video{display:block;max-width:calc(100vw - 56px);max-height:calc(100dvh - 120px);
+.strip-lb-stage img,.strip-lb-stage video{display:block;max-width:calc(100vw - 56px);max-height:calc(100dvh - 200px);
   width:auto;height:auto;object-fit:contain;user-select:none}
 .strip-lb-stage img[hidden],.strip-lb-stage video[hidden]{display:none}
 .strip-lb-stage video{background:#000}
-.strip-lb .strip-bar{margin-top:0;color:var(--paper);align-self:end}
-.strip-lb.is-single .strip-bar{display:none}
+.strip-lb-cap{margin-top:10px;width:max-content;max-width:100%;padding:3px 8px;
+  font-family:var(--ui);-webkit-font-smoothing:none;font-size:12px;line-height:1.5;letter-spacing:1px;
+  color:var(--ink);background:rgba(251,247,234,.92);border:1px solid var(--blue);box-shadow:2px 2px 0 var(--pink);
+  overflow-wrap:anywhere}
+.strip-lb-cap::before{content:"◆ ";color:var(--pink)}
+.strip-lb-cap[hidden]{display:none}
+.strip-nav{position:absolute;right:16px;bottom:20px;display:flex;align-items:center;gap:14px;
+  font-family:var(--ui);-webkit-font-smoothing:none;font-size:12px;line-height:1;letter-spacing:2px;color:var(--paper)}
+.strip-lb.is-single .strip-nav{display:none}
 .strip-lb-close{position:absolute;top:12px;right:12px;z-index:2;font-family:var(--ui);font-size:12px}
 html.strip-lock{overflow:hidden}
 
