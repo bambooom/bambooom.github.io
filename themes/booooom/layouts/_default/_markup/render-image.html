@@ -17,7 +17,9 @@
   {{- if $video }}
   <video src="{{ $src | safeURL }}" controls playsinline preload="metadata"></video>
   {{- else }}
-  <img src="{{ $src | safeURL }}" alt="{{ .Text }}" loading="lazy" decoding="async"{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }}>
+  <a class="fig-zoom" href="{{ $src | safeURL }}" aria-label="放大图片{{ with .Text }}：{{ . }}{{ end }}">
+    <img src="{{ $src | safeURL }}" alt="{{ .Text }}" loading="lazy" decoding="async"{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }}>
+  </a>
   {{- end }}
   <figcaption>FIG.{{ printf "%02d" $n }}{{ with $cap }} · {{ . }}{{ end }}</figcaption>
 </figure>

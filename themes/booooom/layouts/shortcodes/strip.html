@@ -84,9 +84,10 @@ One image or mp4 per line: url | caption | pos. Videos play inline.
 {{- end }}
 
 {{- $n := len $items }}
+{{- $tiles := and (ge $n 1) (le $n 4) }}
 {{- if not $n }}{{ warnf "strip: no images at %s" .Position }}{{ end }}
 {{- with $items }}
-<div class="strip" data-strip role="group" aria-label="{{ $n }} 张图片"{{ with $height }} style="--strip-h:{{ . }}px"{{ end }}>
+<div class="strip{{ if $tiles }} is-tiles{{ end }}" data-strip data-n="{{ $n }}" role="group" aria-label="{{ $n }} 张图片"{{ with $height }} style="--strip-h:{{ . }}px"{{ end }}>
   <div class="strip-track">
     {{- range $i, $it := . }}
     {{- if $it.video }}
@@ -102,10 +103,12 @@ One image or mp4 per line: url | caption | pos. Videos play inline.
     {{- end }}
     {{- end }}
   </div>
+  {{- if not $tiles }}
   <div class="strip-bar">
     <button type="button" class="strip-btn" data-prev aria-label="上一张" disabled>◀</button>
     <span class="strip-count" aria-live="polite"><b data-cur>1</b> / {{ $n }}</span>
-    <button type="button" class="strip-btn" data-next aria-label="下一张"{{ if eq $n 1 }} disabled{{ end }}>▶</button>
+    <button type="button" class="strip-btn" data-next aria-label="下一张">▶</button>
   </div>
+  {{- end }}
 </div>
 {{- end }}

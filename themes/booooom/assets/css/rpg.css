@@ -159,7 +159,9 @@ body.page{display:flex;flex-direction:column}
 .art blockquote.alert-warning,.art blockquote.alert-caution{border-color:var(--pink)}
 .art blockquote.alert-warning::before,.art blockquote.alert-caution::before{border-color:var(--pink)}
 .art figure.fig{margin:28px 0;text-align:center}
-.art figure.fig img,.art figure.fig video{max-width:100%;height:auto;display:block;margin:0 auto;border:3px double var(--blue);box-shadow:5px 5px 0 var(--pink);background:var(--win);padding:4px}
+.art figure.fig a.fig-zoom{display:inline-block;max-width:100%;border:0;cursor:zoom-in}
+.art figure.fig a.fig-zoom:hover{border:0}
+.art figure.fig img,.art figure.fig video{max-width:100%;max-height:320px;width:auto;height:auto;display:block;margin:0 auto;border:3px double var(--blue);box-shadow:5px 5px 0 var(--pink);background:var(--win);padding:4px}
 .art figure.fig figcaption{font-family:var(--ui);-webkit-font-smoothing:none;color:var(--blue);font-size:12px;letter-spacing:2px;opacity:.75;margin-top:10px}
 .art p>img{max-width:100%;height:auto}
 .art .anchor{opacity:0;margin-left:8px;border:0;font-size:.8em;color:var(--pink)}
@@ -298,6 +300,7 @@ open-heart[count]:not([count="0"])::after{content:attr(count);padding-left:5px}
   .pn{grid-template-columns:1fr;gap:22px}
   .art h1{font-size:24px}
   .art{font-size:15px}
+  .art figure.fig img,.art figure.fig video{max-height:260px}
   .art blockquote.dlgq{padding-left:18px;padding-top:22px}.art blockquote.dlgq .face{width:28px;height:26px;font-size:16px;top:-12px;left:12px}
   .art .codewin pre{font-size:12px}
   .status div{font-size:12px}

@@ -14,6 +14,16 @@
 .strip-item.is-video{cursor:default}
 .strip-item.is-video .strip-cap[data-pos=bl],.strip-item.is-video .strip-cap[data-pos=br]{bottom:44px}
 
+/* 1–4 items: fill the row, keep aspect ratio. JS sets exact widths after load. */
+.strip.is-tiles .strip-track{height:auto;overflow:visible;flex-wrap:wrap;align-items:flex-start;justify-content:center;
+  scroll-snap-type:none;padding-bottom:8px}
+.strip.is-tiles .strip-item,.art .strip.is-tiles .strip-track .strip-item{width:calc((100% - 14px) / 2);max-width:100%}
+.strip.is-tiles[data-n="1"] .strip-item,.art .strip.is-tiles[data-n="1"] .strip-track .strip-item{width:min(100%,calc(var(--strip-h) * .75))}
+.strip.is-tiles[data-n="3"] .strip-item,.art .strip.is-tiles[data-n="3"] .strip-track .strip-item{width:calc((100% - 28px) / 3)}
+.strip.is-tiles .strip-item img,.strip.is-tiles .strip-item video{width:100%;height:auto}
+.strip.is-tiles.is-laid .strip-item img,.strip.is-tiles.is-laid .strip-item video{height:100%;aspect-ratio:auto;object-fit:cover}
+.strip.is-tiles .strip-item video{object-fit:contain}
+
 .strip-cap{position:absolute;z-index:1;max-width:calc(100% - 24px);padding:3px 8px;
   font-family:var(--ui);-webkit-font-smoothing:none;font-size:12px;line-height:1.5;letter-spacing:1px;
   color:var(--ink);background:rgba(251,247,234,.92);border:1px solid var(--blue);box-shadow:2px 2px 0 var(--pink);
@@ -43,12 +53,15 @@
 .strip-lb::backdrop{background:transparent}
 .strip-lb-stage{position:relative;display:inline-flex;min-height:0;border:3px double var(--blue);background:var(--win);padding:4px;box-shadow:5px 5px 0 var(--pink)}
 .strip-lb-stage img,.strip-lb-stage video{display:block;max-width:calc(100vw - 56px);max-height:calc(100dvh - 120px);width:auto;height:auto;object-fit:contain;user-select:none}
+.strip-lb-stage img[hidden],.strip-lb-stage video[hidden]{display:none}
 .strip-lb-stage video{background:#000}
 .strip-lb .strip-bar{margin-top:0;color:var(--paper)}
+.strip-lb.is-single .strip-bar{display:none}
 .strip-lb-close{position:absolute;top:12px;right:12px;z-index:2;font-family:var(--ui);font-size:12px}
 html.strip-lock{overflow:hidden}
 
 @media (max-width:760px){
   .strip{--strip-h:260px}
   .strip-btn{width:44px;height:32px}
+  .strip.is-tiles[data-n="3"] .strip-item,.art .strip.is-tiles[data-n="3"] .strip-track .strip-item{width:calc((100% - 14px) / 2)}
 }
