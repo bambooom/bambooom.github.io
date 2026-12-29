@@ -1,0 +1,10 @@
+{{- /* Markdown images and strip shortcodes do not share render order, so renumber FIG.NN in document order. */ -}}
+{{- $html := . -}}
+{{- $marks := findRE `FIG\.[0-9]+` $html -1 -}}
+{{- with $marks -}}
+  {{- $html = replaceRE `FIG\.[0-9]+` "FIG.@@" $html -}}
+  {{- range $i, $_ := . -}}
+    {{- $html = replace $html "FIG.@@" (printf "FIG.%02d" (add $i 1)) 1 -}}
+  {{- end -}}
+{{- end -}}
+{{- $html | safeHTML -}}

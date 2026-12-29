@@ -90,6 +90,8 @@ One image or mp4 per line: url | caption | pos. Videos play inline.
 <div class="strip{{ if $tiles }} is-tiles{{ end }}" data-strip data-n="{{ $n }}" role="group" aria-label="{{ $n }} 张图片"{{ with $height }} style="--strip-h:{{ . }}px"{{ end }}>
   <div class="strip-track">
     {{- range $i, $it := . }}
+    {{- $fig := add ($.Page.Scratch.Get "fig" | default 0) 1 }}{{ $.Page.Scratch.Set "fig" $fig }}
+    <figure class="strip-fig">
     {{- if $it.video }}
     <div class="strip-item is-video">
       <video {{ if eq $i 0 }}src{{ else }}data-strip-src{{ end }}="{{ $it.src | safeURL }}" controls playsinline preload="metadata"></video>
@@ -101,6 +103,8 @@ One image or mp4 per line: url | caption | pos. Videos play inline.
       {{- with $it.cap }}<span class="strip-cap" data-pos="{{ $it.pos }}">{{ . }}</span>{{ end }}
     </a>
     {{- end }}
+      <figcaption>FIG.{{ printf "%02d" $fig }}</figcaption>
+    </figure>
     {{- end }}
   </div>
   {{- if not $tiles }}

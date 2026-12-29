@@ -205,8 +205,11 @@
           const last = j === idxs.length - 1;
           const raw = imgH * ratioOf(items[i]) + CHROME;
           const width = fill && last ? avail - used - GAP * (idxs.length - 1) : raw;
-          items[i].style.width = `${Math.max(CHROME + 1, width)}px`;
+          const w = `${Math.max(CHROME + 1, width)}px`;
+          items[i].style.width = w;
           items[i].style.height = `${imgH + CHROME}px`;
+          const fig = items[i].closest('.strip-fig');
+          if (fig) fig.style.width = w;
           used += width;
         });
       });
@@ -239,7 +242,8 @@
     const curEl = root.querySelector('[data-cur]');
     let pending = null, pendingTimer = 0;
 
-    const left = i => items[i].offsetLeft - items[0].offsetLeft;
+    const box = i => items[i].closest('.strip-fig') || items[i];
+    const left = i => box(i).offsetLeft - box(0).offsetLeft;
     const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
 
     // Index of the item snapped to the left edge.
@@ -262,7 +266,7 @@
       const first = current();
       let last = first;
       for (let i = first + 1; i < items.length; i++) {
-        const l = left(i), iw = items[i].offsetWidth;
+        const l = left(i), iw = box(i).offsetWidth;
         if (x + w - l >= iw * 0.5) last = i; else break;
       }
       const atEnd = x >= end - 2;
@@ -305,11 +309,11 @@
         const h = el.videoHeight || el.naturalHeight;
         if (!w || !h) return;
         const item = items[i];
-        const before = item.offsetWidth;
+        const before = box(i).offsetWidth;
         const wasLeft = left(i) + before <= track.scrollLeft + 1;
         item.style.setProperty('--r', (w / h).toFixed(4));
         // Keep the visible items in place when an off-screen item to the left resizes.
-        if (wasLeft) track.scrollLeft += item.offsetWidth - before;
+        if (wasLeft) track.scrollLeft += box(i).offsetWidth - before;
         update();
       };
       if (el.tagName === 'VIDEO') {

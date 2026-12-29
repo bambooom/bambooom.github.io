@@ -20,7 +20,7 @@
         {{- if and .GitInfo (ne (.Lastmod.Format "2006.01.02") (.Date.Format "2006.01.02")) }}<span class="upd">更新 {{ .Lastmod.Format "2006.01.02" }}</span>{{ end }}
       </div>
     </header>
-    <div class="body">{{ .Content }}</div>
+    <div class="body">{{ partial "fig-order.html" .Content }}</div>
     <footer class="foot">
       <span>END OF EP.{{ $ep }}</span>
       {{- partial "reaction.html" . }}

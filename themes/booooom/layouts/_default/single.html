@@ -2,7 +2,7 @@
 <div class="frame">
   <article class="w art">
     <div class="cap">{{ .Title }}</div>
-    {{ .Content }}
+    {{ partial "fig-order.html" .Content }}
   </article>
   {{ partial "footer.html" . }}
 </div>
