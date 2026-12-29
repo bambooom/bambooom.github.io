@@ -12,7 +12,7 @@ Params (all optional):
   base    prefix for relative filenames
   pos     default caption position: tl tr bl br c (default bl)
   height  strip height in px
-One image per line: url | caption | pos
+One image or mp4 per line: url | caption | pos. Videos play inline.
 */}}
 {{- $base := "" }}{{ $defPos := "bl" }}{{ $height := "" }}
 {{- $positions := slice "tl" "tr" "bl" "br" "c" }}
@@ -77,7 +77,8 @@ One image per line: url | caption | pos
           {{- $u = $img.RelPermalink }}
         {{- end }}
       {{- end }}
-      {{- $items = $items | append (dict "src" $u "cap" $cap "pos" $pos) }}
+      {{- $video := in (slice ".mp4" ".webm" ".mov") (lower (path.Ext $u)) }}
+      {{- $items = $items | append (dict "src" $u "cap" $cap "pos" $pos "video" $video) }}
     {{- end }}
   {{- end }}
 {{- end }}
@@ -88,10 +89,17 @@ One image per line: url | caption | pos
 <div class="strip" data-strip role="group" aria-label="{{ $n }} 张图片"{{ with $height }} style="--strip-h:{{ . }}px"{{ end }}>
   <div class="strip-track">
     {{- range $i, $it := . }}
+    {{- if $it.video }}
+    <div class="strip-item is-video">
+      <video {{ if eq $i 0 }}src{{ else }}data-strip-src{{ end }}="{{ $it.src | safeURL }}" controls playsinline preload="metadata"></video>
+      {{- with $it.cap }}<span class="strip-cap" data-pos="{{ $it.pos }}">{{ . }}</span>{{ end }}
+    </div>
+    {{- else }}
     <a class="strip-item" href="{{ $it.src | safeURL }}" aria-label="放大第 {{ add $i 1 }} 张图片{{ with $it.cap }}：{{ . }}{{ end }}">
       <img {{ if eq $i 0 }}src{{ else }}data-strip-src{{ end }}="{{ $it.src | safeURL }}" alt="{{ $it.cap }}" loading="lazy" decoding="async" draggable="false">
       {{- with $it.cap }}<span class="strip-cap" data-pos="{{ $it.pos }}">{{ . }}</span>{{ end }}
     </a>
+    {{- end }}
     {{- end }}
   </div>
   <div class="strip-bar">

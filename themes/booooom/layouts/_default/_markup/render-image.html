@@ -12,7 +12,12 @@
     {{- if ne .MediaType.SubType "svg" }}{{ $w = $img.Width }}{{ $h = $img.Height }}{{ end }}
   {{- end }}
 {{- end }}
+{{- $video := in (slice ".mp4" ".webm" ".mov") (lower (path.Ext (replaceRE "[?#].*$" "" .Destination))) }}
 <figure class="fig">
+  {{- if $video }}
+  <video src="{{ $src | safeURL }}" controls playsinline preload="metadata"></video>
+  {{- else }}
   <img src="{{ $src | safeURL }}" alt="{{ .Text }}" loading="lazy" decoding="async"{{ with $w }} width="{{ . }}"{{ end }}{{ with $h }} height="{{ . }}"{{ end }}>
+  {{- end }}
   <figcaption>FIG.{{ printf "%02d" $n }}{{ with $cap }} · {{ . }}{{ end }}</figcaption>
 </figure>

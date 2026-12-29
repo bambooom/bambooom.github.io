@@ -3,13 +3,15 @@
   'use strict';
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const srcOf = img => img.dataset.stripSrc || img.getAttribute('src');
+  const mediaOf = item => item.querySelector('img,video');
+  const srcOf = el => el.dataset.stripSrc || el.getAttribute('src');
 
-  function load(img) {
-    if (!img.dataset.stripSrc) return;
-    img.loading = 'eager';
-    img.src = img.dataset.stripSrc;
-    delete img.dataset.stripSrc;
+  function load(el) {
+    if (!el || !el.dataset.stripSrc) return;
+    if (el.tagName === 'IMG') el.loading = 'eager';
+    else el.preload = 'metadata';
+    el.src = el.dataset.stripSrc;
+    delete el.dataset.stripSrc;
   }
 
   /* ---------- shared lightbox ---------- */
@@ -23,7 +25,7 @@
     dlg.setAttribute('aria-label', '图片预览');
     dlg.innerHTML =
       '<button type="button" class="strip-btn strip-lb-close" aria-label="关闭">✕</button>' +
-      '<div class="strip-lb-stage"><img alt="" draggable="false"></div>' +
+      '<div class="strip-lb-stage"><img alt="" draggable="false"><video controls playsinline hidden></video></div>' +
       '<div class="strip-bar">' +
       '<button type="button" class="strip-btn" data-prev aria-label="上一张">◀</button>' +
       '<span class="strip-count" aria-live="polite"></span>' +
@@ -33,6 +35,7 @@
 
     const stage = dlg.querySelector('.strip-lb-stage');
     const img = stage.querySelector('img');
+    const vid = stage.querySelector('video');
     const prev = dlg.querySelector('[data-prev]');
     const next = dlg.querySelector('[data-next]');
     const count = dlg.querySelector('.strip-count');
@@ -42,10 +45,20 @@
       const items = strip.items;
       idx = Math.max(0, Math.min(items.length - 1, i));
       const item = items[idx];
-      const thumb = item.querySelector('img');
+      const thumb = mediaOf(item);
       load(thumb);
-      img.src = srcOf(thumb);
-      img.alt = thumb.alt;
+      vid.pause();
+      if (thumb.tagName === 'VIDEO') {
+        img.hidden = true;
+        vid.hidden = false;
+        vid.src = srcOf(thumb);
+      } else {
+        vid.hidden = true;
+        vid.removeAttribute('src');
+        img.hidden = false;
+        img.src = srcOf(thumb);
+        img.alt = thumb.alt;
+      }
       stage.querySelector('.strip-cap')?.remove();
       const cap = item.querySelector('.strip-cap');
       if (cap) stage.appendChild(cap.cloneNode(true));
@@ -53,7 +66,7 @@
       prev.disabled = idx === 0;
       next.disabled = idx === items.length - 1;
       if (document.activeElement?.disabled) dlg.focus();
-      [idx - 1, idx + 1].forEach(k => items[k] && load(items[k].querySelector('img')));
+      [idx - 1, idx + 1].forEach(k => items[k] && load(mediaOf(items[k])));
     };
 
     prev.addEventListener('click', () => show(idx - 1));
@@ -75,6 +88,7 @@
     }, { passive: true });
 
     dlg.addEventListener('close', () => {
+      vid.pause();
       document.documentElement.classList.remove('strip-lock');
       strip.go(idx, true);
       strip.items[idx].focus({ preventScroll: true });
@@ -95,7 +109,7 @@
   function init(root) {
     const track = root.querySelector('.strip-track');
     const items = [...track.querySelectorAll('.strip-item')];
-    const imgs = items.map(it => it.querySelector('img'));
+    const media = items.map(mediaOf);
     const prev = root.querySelector('[data-prev]');
     const next = root.querySelector('[data-next]');
     const curEl = root.querySelector('[data-cur]');
@@ -116,7 +130,7 @@
     };
 
     const preload = i => {
-      for (let k = Math.max(0, i - 1); k <= Math.min(items.length - 1, i + 2); k++) load(imgs[k]);
+      for (let k = Math.max(0, i - 1); k <= Math.min(items.length - 1, i + 2); k++) load(media[k]);
     };
 
     const update = () => {
@@ -161,26 +175,40 @@
 
     const strip = { items, go };
 
-    imgs.forEach((img, i) => {
+    media.forEach((el, i) => {
       const fit = () => {
-        if (!img.naturalWidth) return;
+        const w = el.videoWidth || el.naturalWidth;
+        const h = el.videoHeight || el.naturalHeight;
+        if (!w || !h) return;
         const item = items[i];
         const before = item.offsetWidth;
         const wasLeft = left(i) + before <= track.scrollLeft + 1;
-        item.style.setProperty('--r', (img.naturalWidth / img.naturalHeight).toFixed(4));
-        // Keep the visible items in place when an off-screen image to the left resizes.
+        item.style.setProperty('--r', (w / h).toFixed(4));
+        // Keep the visible items in place when an off-screen item to the left resizes.
         if (wasLeft) track.scrollLeft += item.offsetWidth - before;
         update();
       };
-      img.addEventListener('load', fit);
-      if (img.complete && img.naturalWidth) fit();
+      if (el.tagName === 'VIDEO') {
+        el.addEventListener('loadedmetadata', fit);
+        if (el.videoWidth) fit();
+      } else {
+        el.addEventListener('load', fit);
+        if (el.complete && el.naturalWidth) fit();
+      }
     });
 
     items.forEach((it, i) => it.addEventListener('click', e => {
+      if (it.classList.contains('is-video')) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
       e.preventDefault();
       lightbox().open(strip, i);
     }));
+    media.forEach(el => {
+      if (el.tagName !== 'VIDEO') return;
+      el.addEventListener('play', () => {
+        media.forEach(other => { if (other !== el && other.tagName === 'VIDEO') other.pause(); });
+      });
+    });
 
     prev.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
@@ -201,7 +229,7 @@
     const inner = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (!en.isIntersecting) return;
-        load(en.target.querySelector('img'));
+        load(mediaOf(en.target));
         inner.unobserve(en.target);
       });
     }, { root: track, rootMargin: '0px 100%' });

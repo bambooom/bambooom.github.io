@@ -159,7 +159,7 @@ body.page{display:flex;flex-direction:column}
 .art blockquote.alert-warning,.art blockquote.alert-caution{border-color:var(--pink)}
 .art blockquote.alert-warning::before,.art blockquote.alert-caution::before{border-color:var(--pink)}
 .art figure.fig{margin:28px 0;text-align:center}
-.art figure.fig img{max-width:100%;height:auto;display:block;margin:0 auto;border:3px double var(--blue);box-shadow:5px 5px 0 var(--pink);background:var(--win);padding:4px}
+.art figure.fig img,.art figure.fig video{max-width:100%;height:auto;display:block;margin:0 auto;border:3px double var(--blue);box-shadow:5px 5px 0 var(--pink);background:var(--win);padding:4px}
 .art figure.fig figcaption{font-family:var(--ui);-webkit-font-smoothing:none;color:var(--blue);font-size:12px;letter-spacing:2px;opacity:.75;margin-top:10px}
 .art p>img{max-width:100%;height:auto}
 .art .anchor{opacity:0;margin-left:8px;border:0;font-size:.8em;color:var(--pink)}
