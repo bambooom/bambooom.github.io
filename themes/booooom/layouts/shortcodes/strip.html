@@ -1,0 +1,103 @@
+{{/*
+Horizontal image strip.
+
+  {{< strip base="https://static.zhuzi.dev/2026/12/" pos="bl" height="320" >}}
+  1222-001.jpeg
+  1222-002.jpeg | caption | tr
+  1222-003..010.jpeg
+  ![caption](https://example.com/a.jpeg) | c
+  {{< /strip >}}
+
+Params (all optional):
+  base    prefix for relative filenames
+  pos     default caption position: tl tr bl br c (default bl)
+  height  strip height in px
+One image per line: url | caption | pos
+*/}}
+{{- $base := "" }}{{ $defPos := "bl" }}{{ $height := "" }}
+{{- $positions := slice "tl" "tr" "bl" "br" "c" }}
+{{- if .IsNamedParams }}
+  {{- with .Get "base" }}{{ $base = . }}{{ end }}
+  {{- with .Get "pos" }}{{ $defPos = lower . }}{{ end }}
+  {{- with .Get "height" }}{{ $height = int . }}{{ end }}
+{{- end }}
+{{- if not (in $positions $defPos) }}
+  {{- warnf "strip: unknown pos %q at %s" $defPos .Position }}
+  {{- $defPos = "bl" }}
+{{- end }}
+
+{{- $items := slice }}
+{{- range split .Inner "\n" }}
+  {{- $line := strings.TrimSpace . }}
+  {{- if and $line (not (strings.HasPrefix $line "//")) }}
+    {{- $parts := split $line "|" }}
+    {{- $src := strings.TrimSpace (index $parts 0) }}
+    {{- $rest := after 1 $parts }}
+    {{- $cap := "" }}{{ $pos := $defPos }}
+
+    {{- /* Markdown image syntax: ![alt](url "title") */}}
+    {{- if strings.HasPrefix $src "![" }}
+      {{- $cap = replaceRE `^!\[(.*?)\]\(.*$` "$1" $src }}
+      {{- $src = replaceRE `^!\[.*?\]\(\s*([^\s)]+).*$` "$1" $src }}
+    {{- end }}
+
+    {{- if $rest }}
+      {{- $last := lower (strings.TrimSpace (index $rest (sub (len $rest) 1))) }}
+      {{- if in $positions $last }}
+        {{- $pos = $last }}
+        {{- $rest = first (sub (len $rest) 1) $rest }}
+      {{- end }}
+      {{- with strings.TrimSpace (delimit $rest "|") }}{{ $cap = . }}{{ end }}
+    {{- end }}
+
+    {{- /* Numeric range: 1222-003..010.jpeg */}}
+    {{- $srcs := slice $src }}
+    {{- if findRE `\d+\.\.\d+` $src }}
+      {{- $pre := replaceRE `^(.*?)(\d+)\.\.(\d+)(.*)$` "$1" $src }}
+      {{- $from := replaceRE `^(.*?)(\d+)\.\.(\d+)(.*)$` "$2" $src }}
+      {{- $to := replaceRE `^(.*?)(\d+)\.\.(\d+)(.*)$` "$3" $src }}
+      {{- $suf := replaceRE `^(.*?)(\d+)\.\.(\d+)(.*)$` "$4" $src }}
+      {{- $fmt := printf "%%0%dd" (len $from) }}
+      {{- $srcs = slice }}
+      {{- /* Strip leading zeros so cast.ToInt does not read them as octal. */}}
+      {{- range seq (int (replaceRE `^0+(\d)` "$1" $from)) (int (replaceRE `^0+(\d)` "$1" $to)) }}
+        {{- $srcs = $srcs | append (printf "%s%s%s" $pre (printf $fmt .) $suf) }}
+      {{- end }}
+    {{- end }}
+
+    {{- range $srcs }}
+      {{- $u := . }}
+      {{- if and $base (not (strings.HasPrefix $u "http")) (not (strings.HasPrefix $u "/")) }}
+        {{- $u = printf "%s/%s" (strings.TrimSuffix "/" $base) $u }}
+      {{- end }}
+      {{- if not (strings.HasPrefix $u "http") }}
+        {{- with resources.Get (replaceRE "^.*images/" "images/" $u) }}
+          {{- $img := . }}
+          {{- if and (ne .MediaType.SubType "svg") (gt .Width 1200) }}{{ $img = .Resize "1200x webp q85" }}{{ end }}
+          {{- $u = $img.RelPermalink }}
+        {{- end }}
+      {{- end }}
+      {{- $items = $items | append (dict "src" $u "cap" $cap "pos" $pos) }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- $n := len $items }}
+{{- if not $n }}{{ warnf "strip: no images at %s" .Position }}{{ end }}
+{{- with $items }}
+<div class="strip" data-strip role="group" aria-label="{{ $n }} 张图片"{{ with $height }} style="--strip-h:{{ . }}px"{{ end }}>
+  <div class="strip-track">
+    {{- range $i, $it := . }}
+    <a class="strip-item" href="{{ $it.src | safeURL }}" aria-label="放大第 {{ add $i 1 }} 张图片{{ with $it.cap }}：{{ . }}{{ end }}">
+      <img {{ if eq $i 0 }}src{{ else }}data-strip-src{{ end }}="{{ $it.src | safeURL }}" alt="{{ $it.cap }}" loading="lazy" decoding="async" draggable="false">
+      {{- with $it.cap }}<span class="strip-cap" data-pos="{{ $it.pos }}">{{ . }}</span>{{ end }}
+    </a>
+    {{- end }}
+  </div>
+  <div class="strip-bar">
+    <button type="button" class="strip-btn" data-prev aria-label="上一张" disabled>◀</button>
+    <span class="strip-count" aria-live="polite"><b data-cur>1</b> / {{ $n }}</span>
+    <button type="button" class="strip-btn" data-next aria-label="下一张"{{ if eq $n 1 }} disabled{{ end }}>▶</button>
+  </div>
+</div>
+{{- end }}

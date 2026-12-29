@@ -1,2 +1,6 @@
 {{- $js := resources.Get "js/rpg.js" | minify | fingerprint }}
 <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+{{- if .HasShortcode "strip" }}
+{{- $strip := resources.Get "js/strip.js" | minify | fingerprint }}
+<script src="{{ $strip.RelPermalink }}" integrity="{{ $strip.Data.Integrity }}" defer></script>
+{{- end }}

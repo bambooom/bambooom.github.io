@@ -23,7 +23,7 @@
       <guid>{{ .Permalink }}</guid>
       {{- range .GetTerms "categories" }}<category>{{ .LinkTitle }}</category>{{ end }}
       <description>{{ .Summary | plainify | html }}</description>
-      {{- if site.Params.ShowFullTextinRSS }}<content:encoded>{{ .Content | html }}</content:encoded>{{ end }}
+      {{- if site.Params.ShowFullTextinRSS }}<content:encoded>{{ replaceRE `(?s)<div class="strip-bar">.*?</div>` "" (replace .Content `data-strip-src=` `src=`) | html }}</content:encoded>{{ end }}
     </item>
     {{- end }}
   </channel>

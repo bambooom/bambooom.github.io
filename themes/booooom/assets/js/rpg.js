@@ -22,7 +22,7 @@
       items[cur].scrollIntoView({ block: 'nearest' });
     };
     document.addEventListener('keydown', e => {
-      if (e.target.closest('input,textarea,[contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target.closest('input,textarea,[contenteditable],.strip,.strip-lb') || e.metaKey || e.ctrlKey || e.altKey) return;
       switch (e.key) {
         case 'j': case 'ArrowDown': e.preventDefault(); set(cur + 1); break;
         case 'k': case 'ArrowUp': e.preventDefault(); set(cur - 1); break;
