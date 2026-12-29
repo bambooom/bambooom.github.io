@@ -74,6 +74,17 @@
       stage.querySelector('.strip-cap')?.remove();
       const cap = item.querySelector('.strip-cap');
       if (cap) stage.appendChild(cap.cloneNode(true));
+      else {
+        const figcap = item.closest('figure')?.querySelector('figcaption')?.textContent.trim() || '';
+        const note = figcap.replace(/^FIG\.\d+\s*·\s*/, '');
+        if (note && note !== figcap) {
+          const span = document.createElement('span');
+          span.className = 'strip-cap';
+          span.dataset.pos = 'bl';
+          span.textContent = note;
+          stage.appendChild(span);
+        }
+      }
       const many = items.length > 1;
       dlg.classList.toggle('is-single', !many);
       count.innerHTML = many ? `<b>${idx + 1}</b> / ${items.length}` : '';
